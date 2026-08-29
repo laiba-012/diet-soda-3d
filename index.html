@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diet Soda | Pure Zero Refreshment</title>
+    <meta name="description" content="Experience the crisp, clean taste of Diet Soda. Zero sugar, zero compromise.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Inter:wght@400;500&family=Manrope:wght@400;700&family=Galada&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --text-color: #ffffff;
+            --accent-color: #ffffff;
+            --muted-color: rgba(255, 255, 255, 0.7);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --font-main: 'Inter', sans-serif;
+            --font-heading: 'Galada', cursive;
+            --bg-inner: #0b8a78;
+            --bg-mid: #044e3b;
+            --bg-outer: #011411;
+            --pink: #fbcfe8;
+            --pink-text: #011d17;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: radial-gradient(circle at center, var(--bg-inner) 0%, var(--bg-mid) 50%, var(--bg-outer) 100%);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            overflow: hidden;
+            height: 100vh;
+            transition: background 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.blue-theme {
+            --bg-inner: #0b4f8a;
+            --bg-mid: #04294e;
+            --bg-outer: #010c14;
+        }
+
+        /* ── Bubbles ── */
+        #bubbles-container {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .bubble-img { position: absolute; pointer-events: none; }
+
+        @keyframes floatUpImg {
+            0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+            10%  { opacity: 0.4; }
+            90%  { opacity: 0.4; }
+            100% { transform: translateY(-110vh) translateX(30px) rotate(360deg); opacity: 0; }
+        }
+
+        /* ── Header ── */
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 2rem 4%;
+            position: fixed; top: 0; width: 100%; z-index: 200;
+        }
+        .logo {
+            display: flex; align-items: center; gap: 0.5rem;
+            font-weight: 700; font-size: 1.2rem; font-family: var(--font-heading);
+            cursor: pointer; text-decoration: none; color: white;
+        }
+        .nav {
+            display: flex; gap: 0.5rem;
+            background: rgba(255,255,255,0.08);
+            padding: 0.4rem; border-radius: 100px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1), inset 0 0 0 1px rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        }
+        .nav-item {
+            font-family: 'Manrope', sans-serif;
+            color: var(--muted-color); text-decoration: none;
+            font-size: 0.85rem; font-weight: 500;
+            padding: 0.5rem 1.2rem; border-radius: 100px;
+            transition: all 0.3s ease; cursor: pointer; border: none;
+            background: transparent;
+        }
+        .nav-item:hover, .nav-item.active { background: var(--pink); color: var(--pink-text); }
+        .contact-btn {
+            background: rgba(0,0,0,0.5); color: white; border: none;
+            padding: 0.9rem 2rem; border-radius: 100px;
+            font-weight: 600; font-size: 0.85rem; cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .contact-btn:hover { background: rgba(0,0,0,0.7); transform: translateY(-2px); }
+
+        /* ── Hero ── */
+        .hero {
+            height: 100vh; display: flex; align-items: center;
+            justify-content: center; padding: 0 4%; padding-top: 5rem;
+        }
+        .hero-content {
+            display: flex; justify-content: space-between; align-items: stretch;
+            width: 100%; max-width: 100%; height: 100%; position: relative;
+        }
+        .main-title, .side-title {
+            font-family: var(--font-heading);
+            font-size: clamp(5rem, 10vw, 12rem);
+            line-height: 0.8; font-weight: 400;
+            text-transform: none; white-space: nowrap;
+            color: white; letter-spacing: normal;
+        }
+        .outline { color: var(--text-color); }
+
+        /* Leaves */
+        .leaves-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: -1; transition: transform 0.1s ease-out;
+        }
+        .leaf {
+            position: absolute; width: 60px; height: 60px;
+            pointer-events: none; z-index: -1;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+        }
+        .l1 { top: 10%; left: 15%; }
+        .l2 { top: 40%; left: 80%; width: 140px; height: 140px; opacity: 0.4; }
+        .l3 { top: 70%; left: 75%; width: 80px; height: 80px; }
+        .l4 { top: 85%; left: 20%; width: 120px; height: 120px; opacity: 0.3; }
+
+        /* Left column */
+        .hero-left {
+            display: flex; flex-direction: column; height: 100%;
+            padding: 6rem 0; gap: 2rem; z-index: 100;
+        }
+        .description { color: var(--muted-color); font-size: 1.1rem; line-height: 1.6; max-width: 400px; }
+        .primary-btn {
+            display: flex; align-items: center; gap: 1.5rem;
+            background: rgba(0,0,0,0.5); color: white; border: none;
+            padding: 0.4rem 0.4rem 0.4rem 1.5rem; border-radius: 100px;
+            font-weight: 700; cursor: pointer; width: fit-content;
+            transition: all 0.3s ease;
+        }
+        .primary-btn:hover { background: rgba(0,0,0,0.7); transform: translateY(-3px); }
+        .plus-icon {
+            background: var(--pink); color: var(--pink-text);
+            width: 38px; height: 38px; display: flex; align-items: center;
+            justify-content: center; border-radius: 50%;
+            font-size: 1.4rem; font-weight: 900; line-height: 1; padding-bottom: 2px;
+        }
+        .award-badge { display: flex; align-items: center; gap: 1rem; margin-top: auto; }
+        .award-icon {
+            width: 48px; height: 48px; background: var(--glass-bg);
+            border: 1px solid var(--glass-border); border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .award-text { display: flex; flex-direction: column; }
+        .award-title { font-size: 0.7rem; letter-spacing: 0.1em; color: var(--muted-color); }
+        .award-subtitle { font-size: 0.85rem; font-weight: 600; }
+
+        /* Background berries */
+        .berries-container-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; transition: transform 0.1s ease-out;
+        }
+
+        /* Center Product */
+        .hero-center {
+            display: flex; justify-content: center; align-items: center;
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; opacity: 0;
+            animation: fadeIn 1.5s ease-out 0.3s forwards, float 6s ease-in-out infinite;
+            pointer-events: none;
+            background: radial-gradient(circle at center, rgba(16,185,129,0.1) 0%, transparent 70%);
+        }
+        @keyframes fadeIn { to { opacity: 1; } }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .main-product-3d {
+            width: 80vw; height: 80vh; outline: none;
+            --progress-bar-color: transparent; --poster-color: transparent;
+            z-index: 1; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(25deg);
+            pointer-events: none;
+        }
+        .main-product-3d[camera-controls] { pointer-events: auto; }
+
+        /* Foreground berries */
+        .berries-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 110; transition: transform 0.1s ease-out;
+        }
+        .berry {
+            position: absolute; width: 120px; height: 120px; outline: none;
+            --progress-bar-color: transparent;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+            transition: transform 0.8s cubic-bezier(0.2,0.8,0.2,1);
+        }
+        .b1 { top: 25%; left: 30%; width: 220px; height: 220px; }
+        .b2 { top: 60%; left: 42%; width: 100px; height: 100px; }
+        .b3 { top: 30%; left: 62%; width: 250px; height: 250px; }
+        .b4 { top: 15%; left: 48%; width: 140px; height: 140px; }
+        .b5 { top: 75%; left: 20%; width: 120px; height: 120px; }
+        .b6 { top: 45%; left: 75%; width: 180px; height: 180px; }
+        .b7 { top: 15%; left: 40%; width: 80px; height: 80px; opacity: 0.7; }
+        .b8 { top: 50%; left: 55%; width: 70px; height: 70px; opacity: 0.6; }
+        .b9 { top: 80%; left: 35%; width: 75px; height: 75px; opacity: 0.7; }
+
+        /* Right column */
+        .hero-right {
+            display: flex; flex-direction: column; justify-content: space-between;
+            align-items: flex-end; text-align: right; height: 100%;
+            padding: 6rem 0; z-index: 100; width: 450px; pointer-events: none;
+        }
+        .product-carousel {
+            display: flex; flex-direction: column; gap: 1.5rem;
+            align-items: flex-end; pointer-events: auto;
+        }
+        .carousel-cards { display: flex; gap: 1rem; }
+        .card {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            padding: 1rem; padding-top: 5rem; border-radius: 28px;
+            display: flex; flex-direction: column; align-items: center;
+            gap: 1.5rem; cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+            width: 135px; position: relative; backdrop-filter: blur(10px); text-align: center;
+        }
+        .card:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.4); }
+        .card.active { border-color: var(--pink); border-width: 1px; background: var(--glass-bg); }
+        .card img {
+            width: 140px; height: auto; margin-top: -8rem;
+            filter: drop-shadow(0 20px 35px rgba(0,0,0,0.5));
+            transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1) !important;
+            display: block; will-change: transform; pointer-events: none;
+        }
+        .card:hover img { transform: translateY(-30px) rotate(-12deg) scale(1.15) !important; }
+        .card-info { display: flex; flex-direction: column; font-size: 0.7rem; width: 100%; }
+        .card-info span:first-child { font-weight: 600; }
+        .card-info span:last-child { color: var(--muted-color); }
+        .carousel-nav { display: flex; gap: 1rem; }
+        .nav-arrow {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            color: white; width: 36px; height: 36px; border-radius: 50%;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: background 0.3s; font-size: 1rem;
+        }
+        .nav-arrow:hover { background: rgba(255,255,255,0.1); }
+        .side-title { align-self: flex-end; text-align: right; }
+
+        /* ═══════════════════════════════════════
+           SECTION OVERLAY SYSTEM
+        ═══════════════════════════════════════ */
+        .section-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 150; pointer-events: none; opacity: 0;
+            display: flex; flex-direction: column;
+            transition: opacity 0.5s ease;
+            overflow: hidden;
+        }
+        .section-overlay.active {
+            pointer-events: auto; opacity: 1;
+        }
+        .section-inner {
+            margin-top: 6rem;
+            height: calc(100vh - 6rem);
+            padding: 2rem 5%;
+            overflow-y: auto;
+            display: flex; flex-direction: column;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.2) transparent;
+        }
+        .section-inner::-webkit-scrollbar { width: 4px; }
+        .section-inner::-webkit-scrollbar-track { background: transparent; }
+        .section-inner::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: clamp(3rem, 6vw, 7rem);
+            line-height: 0.9; margin-bottom: 2.5rem;
+            color: white; white-space: nowrap;
+        }
+        .section-subtitle {
+            font-size: 1.1rem; color: var(--muted-color);
+            margin-bottom: 3rem; max-width: 600px; line-height: 1.7;
+        }
+        .glass-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 24px; padding: 2rem;
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.25);
+            transform: translateY(-4px);
+        }
+        .pink-tag {
+            background: var(--pink); color: var(--pink-text);
+            font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+            padding: 0.3rem 0.9rem; border-radius: 100px; display: inline-block;
+            margin-bottom: 0.75rem; text-transform: uppercase;
+            width: fit-content; align-self: flex-start;
+        }
+
+        /* ── INGREDIENTS ── */
+        #section-ingredients .grid-3 {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+        }
+        .ing-card { text-align: center; position: relative; overflow: hidden; }
+        .ing-icon {
+            font-size: 2.5rem; margin-bottom: 1rem;
+            display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+        .ing-name { font-family: var(--font-heading); font-size: 1.4rem; margin-bottom: 0.5rem; }
+        .ing-desc { font-size: 0.85rem; color: var(--muted-color); line-height: 1.5; }
+        .ing-amount {
+            font-size: 2rem; font-weight: 900; color: var(--pink);
+            display: block; margin-top: 0.75rem; font-family: var(--font-heading);
+        }
+        .nutrition-bar {
+            display: flex; align-items: center; gap: 1rem;
+            margin-bottom: 1rem; padding: 0.75rem 1.2rem;
+            background: rgba(255,255,255,0.04);
+            border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);
+        }
+        .nutrition-bar:last-child { margin-bottom: 0; }
+        .nutr-label { font-size: 0.85rem; color: var(--muted-color); width: 130px; flex-shrink: 0; }
+        .nutr-track {
+            flex: 1; height: 6px; background: rgba(255,255,255,0.1);
+            border-radius: 3px; overflow: hidden;
+        }
+        .nutr-fill {
+            height: 100%; border-radius: 3px;
+            background: linear-gradient(90deg, var(--pink), rgba(251,207,232,0.4));
+            transition: width 1s ease;
+        }
+        .nutr-val { font-size: 0.85rem; font-weight: 600; width: 40px; text-align: right; flex-shrink: 0; }
+        .cert-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+        .cert-badge {
+            background: rgba(251,207,232,0.1); border: 1px solid rgba(251,207,232,0.3);
+            border-radius: 100px; padding: 0.4rem 1rem;
+            font-size: 0.8rem; color: var(--pink); font-weight: 600;
+        }
+
+        /* ── TASTE ── */
+        #section-taste .taste-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+        }
+        .flavor-wheel {
+            aspect-ratio: 1; border-radius: 50%; position: relative;
+            display: flex; align-items: center; justify-content: center;
+            background: conic-gradient(
+                rgba(251,207,232,0.7) 0deg 60deg,
+                rgba(11,138,120,0.6) 60deg 130deg,
+                rgba(255,255,255,0.3) 130deg 180deg,
+                rgba(11,79,138,0.6) 180deg 250deg,
+                rgba(251,207,232,0.4) 250deg 310deg,
+                rgba(11,138,120,0.3) 310deg 360deg
+            );
+            box-shadow: 0 0 60px rgba(251,207,232,0.15), inset 0 0 40px rgba(0,0,0,0.3);
+        }
+        .flavor-wheel-inner {
+            width: 55%; aspect-ratio: 1; border-radius: 50%;
+            background: rgba(10,10,10,0.85); backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column; text-align: center; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .fw-label { font-size: 0.75rem; color: var(--muted-color); letter-spacing: 0.1em; text-transform: uppercase; }
+        .fw-name { font-family: var(--font-heading); font-size: 1.8rem; color: white; }
+        .taste-note {
+            display: flex; align-items: flex-start; gap: 1rem;
+            padding: 1rem; border-radius: 16px;
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 1rem;
+        }
+        .taste-note:last-child { margin-bottom: 0; }
+        .tn-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            margin-top: 4px; flex-shrink: 0;
+        }
+        .tn-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.25rem; }
+        .tn-desc { font-size: 0.82rem; color: var(--muted-color); line-height: 1.5; }
+        .intensity-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
+        .int-label { width: 80px; font-size: 0.8rem; color: var(--muted-color); }
+        .int-dots { display: flex; gap: 4px; }
+        .int-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: rgba(255,255,255,0.2); transition: background 0.3s;
+        }
+        .int-dot.filled { background: var(--pink); }
+
+        /* ── ECO ── */
+        #section-eco .eco-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem;
+        }
+        .eco-stat { text-align: center; }
+        .eco-num {
+            font-family: var(--font-heading); font-size: 3.5rem;
+            color: var(--pink); line-height: 1; margin-bottom: 0.5rem; display: block;
+        }
+        .eco-label { font-size: 0.85rem; color: var(--muted-color); line-height: 1.4; }
+        .timeline { position: relative; padding-left: 2rem; }
+        .timeline::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 2px; background: linear-gradient(180deg, var(--pink), transparent);
+        }
+        .tl-item { position: relative; margin-bottom: 2rem; }
+        .tl-item::before {
+            content: ''; position: absolute; left: -2.45rem; top: 0.35rem;
+            width: 10px; height: 10px; border-radius: 50%;
+            background: var(--pink); box-shadow: 0 0 12px rgba(251,207,232,0.5);
+        }
+        .tl-year { font-size: 0.75rem; color: var(--pink); font-weight: 700; letter-spacing: 0.1em; margin-bottom: 0.25rem; }
+        .tl-title { font-weight: 700; margin-bottom: 0.25rem; }
+        .tl-desc { font-size: 0.85rem; color: var(--muted-color); line-height: 1.5; }
+        .progress-ring { position: relative; width: 120px; height: 120px; margin: 0 auto 1rem; }
+        .progress-ring svg { transform: rotate(-90deg); }
+        .ring-bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 8; }
+        .ring-fill { fill: none; stroke: var(--pink); stroke-width: 8; stroke-linecap: round;
+            stroke-dasharray: 314; stroke-dashoffset: 314; transition: stroke-dashoffset 1.5s ease; }
+        .ring-label {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            text-align: center;
+        }
+        .ring-pct { font-family: var(--font-heading); font-size: 1.6rem; display: block; }
+        .ring-sub { font-size: 0.65rem; color: var(--muted-color); }
+
+        /* ── REVIEWS ── */
+        #section-reviews .reviews-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;
+        }
+        .review-card { position: relative; }
+        .stars { display: flex; gap: 3px; margin-bottom: 0.75rem; }
+        .star { color: var(--pink); font-size: 1rem; }
+        .review-text { font-size: 0.9rem; color: rgba(255,255,255,0.85); line-height: 1.6; margin-bottom: 1.25rem; font-style: italic; }
+        .reviewer { display: flex; align-items: center; gap: 0.75rem; }
+        .avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--pink), rgba(11,138,120,0.7));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.9rem; color: var(--pink-text);
+            flex-shrink: 0;
+        }
+        .rev-name { font-weight: 700; font-size: 0.9rem; }
+        .rev-role { font-size: 0.75rem; color: var(--muted-color); }
+        .featured-review {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, rgba(251,207,232,0.08) 0%, rgba(11,138,120,0.08) 100%);
+            border-color: rgba(251,207,232,0.25) !important;
+        }
+        .featured-review .review-text { font-size: 1.1rem; }
+        .overall-score {
+            display: flex; align-items: center; gap: 2rem;
+            padding: 2rem; border-radius: 24px;
+            background: rgba(251,207,232,0.06); border: 1px solid rgba(251,207,232,0.2);
+            margin-bottom: 2rem;
+        }
+        .score-num { font-family: var(--font-heading); font-size: 5rem; color: var(--pink); line-height: 1; }
+        .score-detail { flex: 1; }
+        .score-stars { display: flex; gap: 4px; margin-bottom: 0.5rem; }
+        .score-count { font-size: 0.85rem; color: var(--muted-color); }
+        .rating-bars { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.75rem; }
+        .rb-row { display: flex; align-items: center; gap: 0.75rem; }
+        .rb-label { font-size: 0.75rem; color: var(--muted-color); width: 12px; text-align: right; }
+        .rb-track { flex: 1; height: 5px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+        .rb-fill { height: 100%; background: var(--pink); border-radius: 3px; transition: width 1s ease; }
+
+        /* ── CONTACT ── */
+        #section-contact .contact-layout {
+            display: grid; grid-template-columns: 1fr 1.5fr; gap: 2rem; align-items: start;
+        }
+        .contact-info { display: flex; flex-direction: column; gap: 1.5rem; }
+        .ci-item { display: flex; align-items: flex-start; gap: 1rem; }
+        .ci-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: rgba(251,207,232,0.1); border: 1px solid rgba(251,207,232,0.2);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; flex-shrink: 0;
+        }
+        .ci-label { font-size: 0.75rem; color: var(--muted-color); margin-bottom: 0.2rem; letter-spacing: 0.08em; text-transform: uppercase; }
+        .ci-value { font-weight: 600; font-size: 0.95rem; }
+        .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-label { font-size: 0.78rem; color: var(--muted-color); font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+        .form-input, .form-textarea, .form-select {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px; padding: 0.9rem 1.1rem;
+            color: white; font-family: var(--font-main); font-size: 0.9rem;
+            outline: none; transition: all 0.3s ease; width: 100%;
+        }
+        .form-input::placeholder, .form-textarea::placeholder { color: rgba(255,255,255,0.3); }
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            border-color: rgba(251,207,232,0.5);
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 0 0 3px rgba(251,207,232,0.08);
+        }
+        .form-textarea { resize: vertical; min-height: 120px; }
+        .form-select option { background: #0a2a20; color: white; }
+        .submit-btn {
+            background: var(--pink); color: var(--pink-text);
+            border: none; padding: 1rem 2.5rem; border-radius: 100px;
+            font-weight: 700; font-size: 1rem; cursor: pointer;
+            transition: all 0.3s ease; align-self: flex-start; display: flex;
+            align-items: center; gap: 0.75rem;
+        }
+        .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(251,207,232,0.3); }
+        .submit-btn:active { transform: translateY(0); }
+        .submit-success {
+            display: none; align-items: center; gap: 1rem; padding: 1.2rem 1.5rem;
+            background: rgba(11,138,120,0.2); border: 1px solid rgba(11,138,120,0.4);
+            border-radius: 16px; font-weight: 600;
+        }
+        .social-row { display: flex; gap: 1rem; margin-top: 0.5rem; }
+        .social-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; cursor: pointer; transition: all 0.3s ease;
+            text-decoration: none; color: white;
+        }
+        .social-btn:hover { background: rgba(251,207,232,0.15); border-color: rgba(251,207,232,0.3); }
+
+        /* Animations */
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .anim-item {
+            opacity: 0;
+            animation: slideInUp 0.6s ease forwards;
+        }
+
+        @keyframes shine {
+            from { transform: translateX(-100%) rotate(45deg); }
+            to   { transform: translateX(200%) rotate(45deg); }
+        }
+
+        /* Scrollbar for section inner on Firefox */
+        @media (max-width: 1200px) {
+            .main-product-3d { width: 100vw; height: 60vh; top: 40%; }
+            #section-ingredients .grid-3,
+            #section-eco .eco-grid { grid-template-columns: repeat(2, 1fr); }
+            #section-taste .taste-grid,
+            #section-contact .contact-layout,
+            #section-reviews .reviews-grid { grid-template-columns: 1fr; }
+            .featured-review { grid-column: auto; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bubbles-container"></div>
+
+    <!-- ═══ HEADER ═══ -->
+    <header class="header">
+        <a class="logo" onclick="showSection('home')">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 8V16M8 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span>Soda</span>
+        </a>
+        <nav class="nav">
+            <button class="nav-item active" data-section="home">Home</button>
+            <button class="nav-item" data-section="ingredients">Ingredients</button>
+            <button class="nav-item" data-section="taste">Taste</button>
+            <button class="nav-item" data-section="eco">Eco</button>
+            <button class="nav-item" data-section="reviews">Reviews</button>
+        </nav>
+        <button class="contact-btn" onclick="showSection('contact')">Contact Us</button>
+    </header>
+
+    <!-- ═══ HOME / HERO ═══ -->
+    <main class="hero" id="section-home">
+        <div class="hero-content">
+            <div class="leaves-container">
+                <model-viewer class="leaf l1" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/leaves.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="45deg 75deg 105%"></model-viewer>
+                <model-viewer class="leaf l2" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/leaves.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="-30deg 60deg 105%"></model-viewer>
+                <model-viewer class="leaf l3" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/leaves.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="120deg 85deg 105%"></model-viewer>
+                <model-viewer class="leaf l4" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/leaves.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="10deg 45deg 105%"></model-viewer>
+            </div>
+
+            <div class="hero-left">
+                <h1 class="main-title">
+                    <span class="outline">Pure</span><br>Zero
+                </h1>
+                <p class="description">
+                    Unleash the crisp taste of zero sugar.<br>
+                    Refreshment redefined in every bubble —<br>
+                    all in one sleek design.
+                </p>
+                <div class="cta-group">
+                    <button class="primary-btn" onclick="showSection('ingredients')">
+                        Explore Now <span class="plus-icon">+</span>
+                    </button>
+                </div>
+                <div class="award-badge">
+                    <div class="award-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 15L15 18L19 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="award-text">
+                        <span class="award-title">DESIGN AWARDS</span>
+                        <span class="award-subtitle">PREMIUM BEVERAGE 2025</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="berries-container-bg">
+                <model-viewer class="berry b7" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/cherry.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="-20deg 110deg 105%"></model-viewer>
+                <model-viewer class="berry b8" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/cherry.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="160deg 45deg 105%"></model-viewer>
+                <model-viewer class="berry b9" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/cherry.glb" environment-image="neutral" exposure="1.0" interaction-prompt="none" camera-orbit="45deg 20deg 105%"></model-viewer>
+            </div>
+
+            <div class="hero-center">
+                <model-viewer id="product-model"
+                    src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/deit_soda2.glb"
+                    alt="Diet Soda 3D Model" camera-controls disable-zoom shadow-intensity="0"
+                    environment-image="neutral" exposure="1.5" interaction-prompt="none"
+                    camera-orbit="0deg 90deg 380%" field-of-view="30deg"
+                    class="main-product-3d"></model-viewer>
+            </div>
+
+            <div class="berries-container">
+                <model-viewer class="berry b1" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/cherry.glb" environment-image="neutral" exposure="1.2" interaction-prompt="none" camera-orbit="45deg 120deg 105%"></model-viewer>
+                <model-viewer class="berry b2" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/cherry.glb" environment-image="neutral" exposure="1.2" interaction-prompt="none" camera-orbit="-120deg 45deg 105%"></model-viewer>
+                <model-viewer class="berry b3" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/cherry.glb" environment-image="neutral" exposure="1.2" interaction-prompt="none" camera-orbit="200deg 90deg 105%"></model-viewer>
+                <model-viewer class="berry b4" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/cherry.glb" environment-image="neutral" exposure="1.2" interaction-prompt="none" camera-orbit="10deg 20deg 105%"></model-viewer>
+                <model-viewer class="berry b5" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/cherry.glb" environment-image="neutral" exposure="1.2" interaction-prompt="none" camera-orbit="-45deg 160deg 105%"></model-viewer>
+                <model-viewer class="berry b6" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/cherry.glb" environment-image="neutral" exposure="1.2" interaction-prompt="none" camera-orbit="80deg 75deg 105%"></model-viewer>
+            </div>
+
+            <div class="hero-right">
+                <div class="product-carousel">
+                    <div class="carousel-cards">
+                        <div class="card active" data-flavor="classic">
+                            <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/Green%20Soda.png" alt="Diet Classic">
+                            <div class="card-info"><span>Diet Classic</span><span>$2.99</span></div>
+                        </div>
+                        <div class="card" data-flavor="blue">
+                            <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/Blue%20Soda.png" alt="Zero Lime" style="filter:brightness(0.7)">
+                            <div class="card-info"><span>Zero Lime</span><span>$2.99</span></div>
+                        </div>
+                    </div>
+                    <div class="carousel-nav">
+                        <button class="nav-arrow">&#8592;</button>
+                        <button class="nav-arrow">&#8594;</button>
+                    </div>
+                </div>
+                <h2 class="side-title"><span class="outline">Refreshingly</span><br>Clean</h2>
+            </div>
+        </div>
+    </main>
+
+    <!-- ═══ INGREDIENTS ═══ -->
+    <section class="section-overlay" id="section-ingredients">
+        <div class="section-inner">
+            <span class="pink-tag">What's Inside</span>
+            <h2 class="section-title">Pure<br><span style="color:var(--pink)">Ingredients</span></h2>
+            <p class="section-subtitle">Every can is crafted with the finest natural ingredients, free from artificial colours and preservatives. Zero sugar, zero guilt — just pure refreshment.</p>
+
+            <div class="grid-3" style="margin-bottom:2rem">
+                <div class="glass-card ing-card anim-item" style="animation-delay:0.05s">
+                    <span class="ing-icon">🍒</span>
+                    <div class="ing-name">Wild Cherry</div>
+                    <div class="ing-desc">Sourced from Himalayan orchards, rich in antioxidants and natural flavour.</div>
+                    <span class="ing-amount">100%</span>
+                    <div style="font-size:0.72rem;color:var(--muted-color);margin-top:0.25rem">Natural Extract</div>
+                </div>
+                <div class="glass-card ing-card anim-item" style="animation-delay:0.1s">
+                    <span class="ing-icon">💧</span>
+                    <div class="ing-name">Sparkling Water</div>
+                    <div class="ing-desc">Triple-filtered mineral water with fine micro-bubbles for a silky finish.</div>
+                    <span class="ing-amount">0 cal</span>
+                    <div style="font-size:0.72rem;color:var(--muted-color);margin-top:0.25rem">Per 350ml Serving</div>
+                </div>
+                <div class="glass-card ing-card anim-item" style="animation-delay:0.15s">
+                    <span class="ing-icon">🌿</span>
+                    <div class="ing-name">Natural Lime</div>
+                    <div class="ing-desc">Cold-pressed lime zest for a bright, crisp citrus lift on every sip.</div>
+                    <span class="ing-amount">0 g</span>
+                    <div style="font-size:0.72rem;color:var(--muted-color);margin-top:0.25rem">Added Sugar</div>
+                </div>
+                <div class="glass-card ing-card anim-item" style="animation-delay:0.2s">
+                    <span class="ing-icon">🫐</span>
+                    <div class="ing-name">Blueberry</div>
+                    <div class="ing-desc">Rich in flavonoids for a deep berry note and a beautiful natural colour.</div>
+                    <span class="ing-amount">5 mg</span>
+                    <div style="font-size:0.72rem;color:var(--muted-color);margin-top:0.25rem">Vitamin C per can</div>
+                </div>
+                <div class="glass-card ing-card anim-item" style="animation-delay:0.25s">
+                    <span class="ing-icon">🧊</span>
+                    <div class="ing-name">Stevia Leaf</div>
+                    <div class="ing-desc">Plant-based sweetness with zero glycaemic impact. 200x sweeter than sugar.</div>
+                    <span class="ing-amount">0 GI</span>
+                    <div style="font-size:0.72rem;color:var(--muted-color);margin-top:0.25rem">Glycaemic Index</div>
+                </div>
+                <div class="glass-card ing-card anim-item" style="animation-delay:0.3s">
+                    <span class="ing-icon">✨</span>
+                    <div class="ing-name">Electrolytes</div>
+                    <div class="ing-desc">Sodium, potassium and magnesium to replenish and refresh after every sip.</div>
+                    <span class="ing-amount">3×</span>
+                    <div style="font-size:0.72rem;color:var(--muted-color);margin-top:0.25rem">Key Electrolytes</div>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+                <div class="glass-card anim-item" style="animation-delay:0.35s">
+                    <div class="pink-tag">Nutrition Facts</div>
+                    <div style="margin-bottom:1rem;font-size:0.85rem;color:var(--muted-color)">Per 350ml serving</div>
+                    <div class="nutrition-bar"><span class="nutr-label">Calories</span><div class="nutr-track"><div class="nutr-fill" style="width:2%"></div></div><span class="nutr-val">0</span></div>
+                    <div class="nutrition-bar"><span class="nutr-label">Total Sugars</span><div class="nutr-track"><div class="nutr-fill" style="width:0%"></div></div><span class="nutr-val">0 g</span></div>
+                    <div class="nutrition-bar"><span class="nutr-label">Sodium</span><div class="nutr-track"><div class="nutr-fill" style="width:8%"></div></div><span class="nutr-val">15 mg</span></div>
+                    <div class="nutrition-bar"><span class="nutr-label">Potassium</span><div class="nutr-track"><div class="nutr-fill" style="width:12%"></div></div><span class="nutr-val">45 mg</span></div>
+                    <div class="nutrition-bar"><span class="nutr-label">Vitamin C</span><div class="nutr-track"><div class="nutr-fill" style="width:6%"></div></div><span class="nutr-val">5 mg</span></div>
+                    <div class="cert-row">
+                        <span class="cert-badge">✓ Vegan</span>
+                        <span class="cert-badge">✓ Gluten Free</span>
+                        <span class="cert-badge">✓ Non-GMO</span>
+                        <span class="cert-badge">✓ Keto Friendly</span>
+                    </div>
+                </div>
+                <div class="glass-card anim-item" style="animation-delay:0.4s">
+                    <div class="pink-tag">No Nasties</div>
+                    <div style="margin-bottom:1.5rem;font-size:0.85rem;color:var(--muted-color)">What you'll never find in a can of Diet Soda</div>
+                    <div style="display:flex;flex-direction:column;gap:0.75rem">
+                        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem"><span style="color:var(--pink);font-size:1.1rem">✕</span> Artificial sweeteners (aspartame/sucralose)</div>
+                        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem"><span style="color:var(--pink);font-size:1.1rem">✕</span> High-fructose corn syrup</div>
+                        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem"><span style="color:var(--pink);font-size:1.1rem">✕</span> Artificial colours or preservatives</div>
+                        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem"><span style="color:var(--pink);font-size:1.1rem">✕</span> Phosphoric acid</div>
+                        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem"><span style="color:var(--pink);font-size:1.1rem">✕</span> Caffeine overload (we keep it gentle)</div>
+                        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem"><span style="color:var(--pink);font-size:1.1rem">✕</span> Alcohol</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ TASTE ═══ -->
+    <section class="section-overlay" id="section-taste">
+        <div class="section-inner">
+            <span class="pink-tag">Sensory Profile</span>
+            <h2 class="section-title">The <span style="color:var(--pink)">Taste</span></h2>
+            <p class="section-subtitle">A symphony of flavour engineered to perfection. Every layer unfolds in sequence — from the first sharp fizz to the lingering clean finish.</p>
+
+            <div class="taste-grid" style="margin-bottom:2rem">
+                <div class="glass-card anim-item" style="animation-delay:0.05s">
+                    <div class="pink-tag" style="margin-bottom:1.5rem">Flavour Wheel</div>
+                    <div class="flavor-wheel">
+                        <div class="flavor-wheel-inner">
+                            <span class="fw-label">Core Note</span>
+                            <span class="fw-name">Cherry<br>Bliss</span>
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:0.5rem;margin-top:1.5rem">
+                        <span style="font-size:0.75rem;padding:0.3rem 0.8rem;border-radius:100px;background:rgba(251,207,232,0.15);border:1px solid rgba(251,207,232,0.3);color:var(--pink)">Cherry</span>
+                        <span style="font-size:0.75rem;padding:0.3rem 0.8rem;border-radius:100px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">Citrus</span>
+                        <span style="font-size:0.75rem;padding:0.3rem 0.8rem;border-radius:100px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">Mineral</span>
+                        <span style="font-size:0.75rem;padding:0.3rem 0.8rem;border-radius:100px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12)">Floral</span>
+                        <span style="font-size:0.75rem;padding:0.3rem 0.8rem;border-radius:100px;background:rgba(11,138,120,0.3);border:1px solid rgba(11,138,120,0.5)">Clean Finish</span>
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:1.5rem">
+                    <div class="glass-card anim-item" style="animation-delay:0.1s">
+                        <div class="pink-tag" style="margin-bottom:1rem">Tasting Notes</div>
+                        <div class="taste-note">
+                            <div class="tn-dot" style="background:var(--pink)"></div>
+                            <div><div class="tn-title">First Sip — Bright & Effervescent</div><div class="tn-desc">A burst of fine carbonation carries wild cherry and citrus zest to the front of the palate. Instantly refreshing.</div></div>
+                        </div>
+                        <div class="taste-note">
+                            <div class="tn-dot" style="background:rgba(11,138,120,0.9)"></div>
+                            <div><div class="tn-title">Mid — Smooth & Fruity</div><div class="tn-desc">The natural berry sweetness develops with a clean stevia backbone. No artificial aftertaste whatsoever.</div></div>
+                        </div>
+                        <div class="taste-note">
+                            <div class="tn-dot" style="background:rgba(255,255,255,0.5)"></div>
+                            <div><div class="tn-title">Finish — Crisp & Clean</div><div class="tn-desc">A lingering mineral freshness and a whisper of lime peel. You're already reaching for the next sip.</div></div>
+                        </div>
+                    </div>
+                    <div class="glass-card anim-item" style="animation-delay:0.15s">
+                        <div class="pink-tag" style="margin-bottom:1rem">Intensity Scale</div>
+                        <div class="intensity-row">
+                            <span class="int-label">Sweetness</span>
+                            <div class="int-dots">
+                                <div class="int-dot filled"></div><div class="int-dot filled"></div>
+                                <div class="int-dot filled"></div><div class="int-dot"></div><div class="int-dot"></div>
+                            </div>
+                        </div>
+                        <div class="intensity-row">
+                            <span class="int-label">Fizz</span>
+                            <div class="int-dots">
+                                <div class="int-dot filled"></div><div class="int-dot filled"></div>
+                                <div class="int-dot filled"></div><div class="int-dot filled"></div><div class="int-dot"></div>
+                            </div>
+                        </div>
+                        <div class="intensity-row">
+                            <span class="int-label">Citrus</span>
+                            <div class="int-dots">
+                                <div class="int-dot filled"></div><div class="int-dot filled"></div>
+                                <div class="int-dot filled"></div><div class="int-dot filled"></div><div class="int-dot filled"></div>
+                            </div>
+                        </div>
+                        <div class="intensity-row">
+                            <span class="int-label">Berry</span>
+                            <div class="int-dots">
+                                <div class="int-dot filled"></div><div class="int-dot filled"></div>
+                                <div class="int-dot filled"></div><div class="int-dot filled"></div><div class="int-dot"></div>
+                            </div>
+                        </div>
+                        <div class="intensity-row">
+                            <span class="int-label">Bitterness</span>
+                            <div class="int-dots">
+                                <div class="int-dot filled"></div><div class="int-dot"></div>
+                                <div class="int-dot"></div><div class="int-dot"></div><div class="int-dot"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem">
+                <div class="glass-card anim-item" style="animation-delay:0.2s;text-align:center">
+                    <div style="font-size:2.5rem;margin-bottom:0.75rem">🥶</div>
+                    <div style="font-weight:700;margin-bottom:0.5rem">Best Served</div>
+                    <div style="font-size:0.85rem;color:var(--muted-color)">Ice cold at 2–4°C. Pour over crushed ice and garnish with a fresh lime wheel for maximum enjoyment.</div>
+                </div>
+                <div class="glass-card anim-item" style="animation-delay:0.25s;text-align:center">
+                    <div style="font-size:2.5rem;margin-bottom:0.75rem">🍽️</div>
+                    <div style="font-weight:700;margin-bottom:0.5rem">Perfect Pairing</div>
+                    <div style="font-size:0.85rem;color:var(--muted-color)">Grilled seafood, fresh salads, sushi, and light desserts. The clean finish complements delicate flavours beautifully.</div>
+                </div>
+                <div class="glass-card anim-item" style="animation-delay:0.3s;text-align:center">
+                    <div style="font-size:2.5rem;margin-bottom:0.75rem">🍹</div>
+                    <div style="font-weight:700;margin-bottom:0.5rem">Mocktail Base</div>
+                    <div style="font-size:0.85rem;color:var(--muted-color)">Mix with fresh mint, muddled berries and a splash of pomegranate juice for a stunning zero-sugar mocktail.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ ECO ═══ -->
+    <section class="section-overlay" id="section-eco">
+        <div class="section-inner">
+            <span class="pink-tag">Sustainability</span>
+            <h2 class="section-title">Our <span style="color:var(--pink)">Eco</span> Pledge</h2>
+            <p class="section-subtitle">We believe great taste and a healthy planet go hand in hand. Every decision we make — from sourcing to packaging — is guided by our commitment to zero harm.</p>
+
+            <div class="eco-grid" style="margin-bottom:2rem">
+                <div class="glass-card eco-stat anim-item" style="animation-delay:0.05s">
+                    <span class="eco-num">100%</span>
+                    <span class="eco-label">Recyclable aluminium cans — infinitely recyclable with zero quality loss</span>
+                </div>
+                <div class="glass-card eco-stat anim-item" style="animation-delay:0.1s">
+                    <span class="eco-num">60%</span>
+                    <span class="eco-label">Lower carbon footprint vs. average beverage brand in our category</span>
+                </div>
+                <div class="glass-card eco-stat anim-item" style="animation-delay:0.15s">
+                    <span class="eco-num">0</span>
+                    <span class="eco-label">Single-use plastic in our packaging, shipping, and supply chain</span>
+                </div>
+                <div class="glass-card eco-stat anim-item" style="animation-delay:0.2s">
+                    <span class="eco-num">2030</span>
+                    <span class="eco-label">Our target year for full carbon neutrality across all operations</span>
+                </div>
+                <div class="glass-card eco-stat anim-item" style="animation-delay:0.25s">
+                    <span class="eco-num">1M+</span>
+                    <span class="eco-label">Trees planted through our reforestation program since 2022</span>
+                </div>
+                <div class="glass-card eco-stat anim-item" style="animation-delay:0.3s">
+                    <span class="eco-num">85%</span>
+                    <span class="eco-label">Renewable energy powering all manufacturing facilities globally</span>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:2rem">
+                <div class="glass-card anim-item" style="animation-delay:0.35s">
+                    <div class="pink-tag" style="margin-bottom:1.5rem">Our Green Roadmap</div>
+                    <div class="timeline">
+                        <div class="tl-item">
+                            <div class="tl-year">2022</div>
+                            <div class="tl-title">Plastic-Free Pledge</div>
+                            <div class="tl-desc">Eliminated all single-use plastic from packaging and rebranded with 100% recyclable materials.</div>
+                        </div>
+                        <div class="tl-item">
+                            <div class="tl-year">2023</div>
+                            <div class="tl-title">Regenerative Farming</div>
+                            <div class="tl-desc">Partnered with 40+ farms adopting regenerative practices for our cherry and lime supply chain.</div>
+                        </div>
+                        <div class="tl-item">
+                            <div class="tl-year">2024</div>
+                            <div class="tl-title">Solar-Powered Factories</div>
+                            <div class="tl-desc">Transitioned all three production facilities to 100% solar energy. Saved 12,000 tonnes of CO₂.</div>
+                        </div>
+                        <div class="tl-item">
+                            <div class="tl-year">2025</div>
+                            <div class="tl-title">Carbon Label Launch</div>
+                            <div class="tl-desc">Every can now carries a verified carbon footprint label — the first beverage brand to do so in Asia.</div>
+                        </div>
+                        <div class="tl-item" style="margin-bottom:0">
+                            <div class="tl-year">2030 TARGET</div>
+                            <div class="tl-title">Full Carbon Neutrality</div>
+                            <div class="tl-desc">Net-zero emissions across the entire value chain — from farm to fridge to recycling plant.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card anim-item" style="animation-delay:0.4s">
+                    <div class="pink-tag" style="margin-bottom:1.5rem">Certifications</div>
+                    <div style="display:flex;flex-direction:column;gap:1.2rem">
+                        <div>
+                            <div class="progress-ring" id="ring1">
+                                <svg width="120" height="120" viewBox="0 0 120 120">
+                                    <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                                    <circle class="ring-fill" id="rf1" cx="60" cy="60" r="50" style="stroke-dashoffset:calc(314 - 314*0.85)"/>
+                                </svg>
+                                <div class="ring-label"><span class="ring-pct">85%</span><span class="ring-sub">Renewable</span></div>
+                            </div>
+                            <div style="text-align:center;font-size:0.8rem;color:var(--muted-color)">Energy from clean sources</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:0.6rem">
+                            <div class="cert-badge" style="background:rgba(11,138,120,0.15);border-color:rgba(11,138,120,0.4);color:rgba(11,220,180,0.9)">🌿 B-Corp Certified</div>
+                            <div class="cert-badge" style="background:rgba(11,138,120,0.15);border-color:rgba(11,138,120,0.4);color:rgba(11,220,180,0.9)">♻️ Cradle to Cradle Gold</div>
+                            <div class="cert-badge" style="background:rgba(11,138,120,0.15);border-color:rgba(11,138,120,0.4);color:rgba(11,220,180,0.9)">🌍 Carbon Trust Verified</div>
+                            <div class="cert-badge" style="background:rgba(11,138,120,0.15);border-color:rgba(11,138,120,0.4);color:rgba(11,220,180,0.9)">☀️ RE100 Member</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ REVIEWS ═══ -->
+    <section class="section-overlay" id="section-reviews">
+        <div class="section-inner">
+            <span class="pink-tag">What People Say</span>
+            <h2 class="section-title">Real <span style="color:var(--pink)">Reviews</span></h2>
+
+            <div class="overall-score anim-item" style="animation-delay:0.05s">
+                <div class="score-num">4.9</div>
+                <div class="score-detail">
+                    <div class="score-stars">
+                        <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+                    </div>
+                    <div class="score-count">Based on 12,847 verified reviews</div>
+                    <div class="rating-bars">
+                        <div class="rb-row"><span class="rb-label">5</span><div class="rb-track"><div class="rb-fill" style="width:87%"></div></div><span style="font-size:0.75rem;color:var(--muted-color)">87%</span></div>
+                        <div class="rb-row"><span class="rb-label">4</span><div class="rb-track"><div class="rb-fill" style="width:10%"></div></div><span style="font-size:0.75rem;color:var(--muted-color)">10%</span></div>
+                        <div class="rb-row"><span class="rb-label">3</span><div class="rb-track"><div class="rb-fill" style="width:2%"></div></div><span style="font-size:0.75rem;color:var(--muted-color)">2%</span></div>
+                        <div class="rb-row"><span class="rb-label">2</span><div class="rb-track"><div class="rb-fill" style="width:1%"></div></div><span style="font-size:0.75rem;color:var(--muted-color)">1%</span></div>
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:1rem;min-width:220px">
+                    <div style="text-align:center;background:rgba(251,207,232,0.08);border:1px solid rgba(251,207,232,0.2);border-radius:16px;padding:1rem">
+                        <div style="font-family:var(--font-heading);font-size:2rem;color:var(--pink)">#1</div>
+                        <div style="font-size:0.78rem;color:var(--muted-color)">Zero-Sugar Drink<br>in Asia 2025</div>
+                    </div>
+                    <div style="text-align:center;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:1rem">
+                        <div style="font-family:var(--font-heading);font-size:2rem;color:white">98%</div>
+                        <div style="font-size:0.78rem;color:var(--muted-color)">Would recommend<br>to a friend</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reviews-grid">
+                <div class="glass-card review-card featured-review anim-item" style="animation-delay:0.1s">
+                    <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+                    <p class="review-text">"I've been searching for a zero-sugar drink that actually tastes like something real for years. Diet Soda is genuinely the first one that delivered. The cherry note is bright and natural, the fizz is perfect, and there's absolutely no weird aftertaste. I'm ordering a case a week. Game changer."</p>
+                    <div class="reviewer">
+                        <div class="avatar">AR</div>
+                        <div><div class="rev-name">Arjun Rao</div><div class="rev-role">Fitness Coach, Mumbai · Verified Purchase</div></div>
+                    </div>
+                </div>
+
+                <div class="glass-card review-card anim-item" style="animation-delay:0.15s">
+                    <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+                    <p class="review-text">"The Zero Lime flavour is unreal. Switched from my daily Diet Coke habit and I haven't looked back. The packaging design alone is worth a mention — absolutely stunning on my desk."</p>
+                    <div class="reviewer">
+                        <div class="avatar">SK</div>
+                        <div><div class="rev-name">Sana Khan</div><div class="rev-role">UX Designer, Lahore · Verified Purchase</div></div>
+                    </div>
+                </div>
+
+                <div class="glass-card review-card anim-item" style="animation-delay:0.2s">
+                    <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+                    <p class="review-text">"As a nutritionist, I recommend this to my clients who struggle giving up soft drinks. Zero sugar, zero artificial junk, and it actually satisfies the craving. The stevia is completely undetectable."</p>
+                    <div class="reviewer">
+                        <div class="avatar">PG</div>
+                        <div><div class="rev-name">Priya Gupta</div><div class="rev-role">Clinical Nutritionist, Delhi</div></div>
+                    </div>
+                </div>
+
+                <div class="glass-card review-card anim-item" style="animation-delay:0.25s">
+                    <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+                    <p class="review-text">"My whole family loves it — even my kids who are used to regular sugary drinks prefer this now. The fizz level is perfect and the flavour is genuinely delicious. The eco packaging is a huge bonus."</p>
+                    <div class="reviewer">
+                        <div class="avatar">RC</div>
+                        <div><div class="rev-name">Reza Chowdhury</div><div class="rev-role">Parent & Entrepreneur, Dhaka</div></div>
+                    </div>
+                </div>
+
+                <div class="glass-card review-card anim-item" style="animation-delay:0.3s">
+                    <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+                    <p class="review-text">"Perfect for long work sessions. Keeps me refreshed without the sugar crash I used to get. The Classic Cherry is my go-to — it's sophisticated and not overly sweet. Genuinely impressed."</p>
+                    <div class="reviewer">
+                        <div class="avatar">NM</div>
+                        <div><div class="rev-name">Nadia Malik</div><div class="rev-role">Software Engineer, Karachi</div></div>
+                    </div>
+                </div>
+
+                <div class="glass-card review-card anim-item" style="animation-delay:0.35s">
+                    <div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star" style="color:rgba(255,255,255,0.25)">★</span></div>
+                    <p class="review-text">"Really great drink — the taste is excellent and the eco packaging is brilliant. Giving 4 stars only because I wish there were more flavours in the lineup. Looking forward to seeing what comes next!"</p>
+                    <div class="reviewer">
+                        <div class="avatar">TK</div>
+                        <div><div class="rev-name">Tariq Khan</div><div class="rev-role">Marketing Director, Islamabad</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ CONTACT ═══ -->
+    <section class="section-overlay" id="section-contact">
+        <div class="section-inner">
+            <span class="pink-tag">Get In Touch</span>
+            <h2 class="section-title"><span style="color:var(--pink)">Contact</span> Us</h2>
+            <p class="section-subtitle">Questions, wholesale enquiries, press, or just want to say hello? We'd love to hear from you. Our team responds within 24 hours.</p>
+
+            <div class="contact-layout">
+                <div class="contact-info">
+                    <div class="glass-card anim-item" style="animation-delay:0.05s;padding:1.5rem">
+                        <div class="ci-item" style="margin-bottom:1.2rem">
+                            <div class="ci-icon">📍</div>
+                            <div><div class="ci-label">Headquarters</div><div class="ci-value">42 Innovation Park, Tech Hub<br>Mumbai, Maharashtra 400001</div></div>
+                        </div>
+                        <div class="ci-item" style="margin-bottom:1.2rem">
+                            <div class="ci-icon">📞</div>
+                            <div><div class="ci-label">Phone</div><div class="ci-value">+91 22 4000 8888</div></div>
+                        </div>
+                        <div class="ci-item" style="margin-bottom:1.2rem">
+                            <div class="ci-icon">✉️</div>
+                            <div><div class="ci-label">Email</div><div class="ci-value">hello@dietsoda.co</div></div>
+                        </div>
+                        <div class="ci-item">
+                            <div class="ci-icon">⏰</div>
+                            <div><div class="ci-label">Support Hours</div><div class="ci-value">Mon–Fri, 9:00 AM – 6:00 PM IST</div></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card anim-item" style="animation-delay:0.1s;padding:1.5rem">
+                        <div class="pink-tag" style="margin-bottom:1rem">Follow Us</div>
+                        <div style="font-size:0.85rem;color:var(--muted-color);margin-bottom:1rem">Stay updated with new flavours, eco milestones, and exclusive drops.</div>
+                        <div class="social-row">
+                            <a class="social-btn" title="Instagram">📷</a>
+                            <a class="social-btn" title="Twitter">🐦</a>
+                            <a class="social-btn" title="YouTube">▶️</a>
+                            <a class="social-btn" title="LinkedIn">💼</a>
+                            <a class="social-btn" title="WhatsApp">💬</a>
+                        </div>
+                    </div>
+
+                    <div class="glass-card anim-item" style="animation-delay:0.15s;padding:1.5rem">
+                        <div class="pink-tag" style="margin-bottom:1rem">Wholesale</div>
+                        <div style="font-size:0.85rem;color:var(--muted-color);margin-bottom:1rem">Looking to stock Diet Soda in your store, café or gym? We have competitive wholesale pricing for orders of 50+ cases.</div>
+                        <div style="font-weight:700;font-size:0.9rem">wholesale@dietsoda.co</div>
+                    </div>
+                </div>
+
+                <div class="glass-card anim-item" style="animation-delay:0.2s">
+                    <div class="pink-tag" style="margin-bottom:1.5rem">Send a Message</div>
+                    <form class="contact-form" id="contactForm" onsubmit="handleSubmit(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">First Name</label>
+                                <input class="form-input" type="text" placeholder="Ahmed" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Last Name</label>
+                                <input class="form-input" type="text" placeholder="Khan" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input class="form-input" type="email" placeholder="ahmed@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone (Optional)</label>
+                            <input class="form-input" type="tel" placeholder="+92 300 0000000">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Subject</label>
+                            <select class="form-select">
+                                <option value="">Select a topic…</option>
+                                <option>General Enquiry</option>
+                                <option>Wholesale / Bulk Order</option>
+                                <option>Press & Media</option>
+                                <option>Partnership Proposal</option>
+                                <option>Feedback</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Your Message</label>
+                            <textarea class="form-textarea" placeholder="Tell us what's on your mind…" required></textarea>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.8rem;color:var(--muted-color)">
+                            <input type="checkbox" id="consent" style="accent-color:var(--pink);width:16px;height:16px">
+                            <label for="consent">I agree to the Privacy Policy and consent to being contacted.</label>
+                        </div>
+                        <button type="submit" class="submit-btn">
+                            Send Message
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12H19M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <div class="submit-success" id="submitSuccess">
+                            <span style="font-size:1.5rem">🎉</span>
+                            <div>
+                                <div style="font-weight:700;margin-bottom:0.25rem">Message sent successfully!</div>
+                                <div style="font-size:0.85rem;color:var(--muted-color);font-weight:400">We'll get back to you within 24 hours.</div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hidden SVG filter -->
+    <svg style="position:absolute;width:0;height:0;opacity:0;pointer-events:none">
+        <filter id="frosted">
+            <feTurbulence type="fractalNoise" baseFrequency="0.0125" numOctaves="3" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="80" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+    </svg>
+    <div style="display:none">
+        <model-viewer src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/blueberry.glb"></model-viewer>
+        <model-viewer src="https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/cherry.glb"></model-viewer>
+    </div>
+
+    <script>
+    /* ── SECTION NAVIGATION ── */
+    const allSections = ['home','ingredients','taste','eco','reviews','contact'];
+    let currentSection = 'home';
+
+    function showSection(id) {
+        if (id === currentSection) return;
+
+        // Deactivate old
+        if (currentSection !== 'home') {
+            const old = document.getElementById('section-' + currentSection);
+            if (old) {
+                old.style.opacity = '0';
+                setTimeout(() => { old.classList.remove('active'); }, 500);
+            }
+        } else {
+            // Fade out hero text but keep 3D alive
+            gsap.to(['#section-home .hero-left', '#section-home .hero-right'], {
+                opacity: 0, duration: 0.4, ease: 'power2.out'
+            });
+        }
+
+        // Update nav
+        document.querySelectorAll('.nav-item').forEach(b => {
+            b.classList.toggle('active', b.dataset.section === id);
+        });
+
+        currentSection = id;
+
+        if (id === 'home') {
+            // All overlays off
+            allSections.filter(s => s !== 'home').forEach(s => {
+                const el = document.getElementById('section-' + s);
+                if (el) { el.style.opacity = '0'; setTimeout(() => el.classList.remove('active'), 500); }
+            });
+            // Bring hero text back
+            setTimeout(() => {
+                gsap.to(['#section-home .hero-left', '#section-home .hero-right'], {
+                    opacity: 1, duration: 0.6, ease: 'power2.out'
+                });
+            }, 300);
+        } else {
+            // Activate new
+            setTimeout(() => {
+                const el = document.getElementById('section-' + id);
+                if (!el) return;
+                // Reset scroll
+                const inner = el.querySelector('.section-inner');
+                if (inner) inner.scrollTop = 0;
+                el.classList.add('active');
+                requestAnimationFrame(() => { el.style.opacity = '1'; });
+                // Stagger animate items
+                const items = el.querySelectorAll('.anim-item');
+                items.forEach((item, i) => {
+                    item.style.opacity = '0';
+                    item.style.transform = 'translateY(30px)';
+                    setTimeout(() => {
+                        item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                        item.style.opacity = '1';
+                        item.style.transform = 'translateY(0)';
+                    }, 80 + i * 60);
+                });
+            }, currentSection === 'home' ? 200 : 300);
+        }
+    }
+
+    // Wire nav buttons
+    document.querySelectorAll('.nav-item[data-section]').forEach(btn => {
+        btn.addEventListener('click', () => showSection(btn.dataset.section));
+    });
+
+    /* ── CONTACT FORM ── */
+    function handleSubmit(e) {
+        e.preventDefault();
+        const btn = document.querySelector('.submit-btn');
+        const success = document.getElementById('submitSuccess');
+        btn.textContent = 'Sending…';
+        btn.disabled = true;
+        setTimeout(() => {
+            btn.style.display = 'none';
+            success.style.display = 'flex';
+            e.target.reset();
+        }, 1200);
+    }
+
+    /* ══════════════════════════════════════════
+       3D CAN, BERRIES, BUBBLES (from original)
+    ══════════════════════════════════════════ */
+    const modelViewer = document.querySelector('#product-model');
+    const berriesFG = document.querySelector('.berries-container');
+    const berriesBG = document.querySelector('.berries-container-bg');
+    const leavesBG = document.querySelector('.leaves-container');
+    const allBerries = document.querySelectorAll('.berry');
+    const cards = document.querySelectorAll('.card');
+    let isSwitching = false;
+    let switchSpin = 0;
+    let blueTexture = null;
+    let greenTexture = null;
+
+    modelViewer.addEventListener('load', async () => {
+        try {
+            blueTexture = await modelViewer.createTexture('https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/blue%20base%20color.jpg');
+            greenTexture = await modelViewer.createTexture('https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/green%20base%20color.jpg');
+            if (modelViewer.model) {
+                const material = modelViewer.model.materials[0];
+                if (material && material.pbrMetallicRoughness.baseColorTexture) {
+                    material.pbrMetallicRoughness.baseColorTexture.setTexture(blueTexture);
+                    await new Promise(r => requestAnimationFrame(r));
+                    material.pbrMetallicRoughness.baseColorTexture.setTexture(greenTexture);
+                }
+            }
+        } catch (e) { console.error("Texture preload failed", e); }
+    });
+
+    cards.forEach(card => {
+        card.addEventListener('click', () => {
+            if (isSwitching) return;
+            cards.forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+            switchFlavor(card.dataset.flavor);
+        });
+    });
+
+    function switchFlavor(flavor) {
+        if (isSwitching) return;
+        isSwitching = true;
+        const body = document.body;
+        const berries = document.querySelectorAll('.berry');
+        const heroCenter = document.querySelector('.hero-center');
+
+        const targetColors = flavor === 'blue' ?
+            { inner:'#0b4f8a', mid:'#04294e', outer:'#010c14' } :
+            { inner:'#0b8a78', mid:'#044e3b', outer:'#011411' };
+
+        gsap.to(body, { '--bg-inner':targetColors.inner, '--bg-mid':targetColors.mid, '--bg-outer':targetColors.outer, duration:1.5, ease:'power2.inOut' });
+
+        const spinObj = { val:0, blur:0 };
+        gsap.to(spinObj, {
+            val:360, blur:15, duration:0.6, ease:"power2.in",
+            onUpdate() { switchSpin = spinObj.val; modelViewer.style.filter = `blur(${spinObj.blur}px)`; },
+            async onComplete() {
+                if (flavor === 'blue') {
+                    body.classList.add('blue-theme');
+                    if (modelViewer.model && blueTexture) modelViewer.model.materials.forEach(m => { if (m.pbrMetallicRoughness.baseColorTexture) m.pbrMetallicRoughness.baseColorTexture.setTexture(blueTexture); });
+                } else {
+                    body.classList.remove('blue-theme');
+                    if (modelViewer.model && greenTexture) modelViewer.model.materials.forEach(m => { if (m.pbrMetallicRoughness.baseColorTexture) m.pbrMetallicRoughness.baseColorTexture.setTexture(greenTexture); });
+                }
+                gsap.to(spinObj, {
+                    val:720, blur:0, duration:1.5, ease:"back.out(0.7)",
+                    onUpdate() { switchSpin = spinObj.val; modelViewer.style.filter = `blur(${spinObj.blur}px)`; },
+                    onComplete() { switchSpin = 0; modelViewer.style.filter = 'none'; }
+                });
+            }
+        });
+
+        let done = 0;
+        berries.forEach((berry, i) => {
+            const bW = berry.offsetWidth/2, bH = berry.offsetHeight/2;
+            const cx = window.innerWidth/2 - berry.offsetLeft - bW;
+            const cy = window.innerHeight/2 - berry.offsetTop - bH;
+            const startAngle = parseFloat(berry.dataset.angle)||0;
+            const nx = (Math.random()-0.5)*200, ny = (Math.random()-0.5)*200;
+
+            gsap.set(berry, { x:parseFloat(berry.dataset.baseX)||0, y:parseFloat(berry.dataset.baseY)||0 });
+            const tl = gsap.timeline();
+            tl.to(berry, { x:cx, y:cy, rotation:startAngle+45, scale:0.1, opacity:0, duration:0.5, ease:"power2.in",
+                onComplete() {
+                    berry.src = flavor==='blue'
+                        ? 'https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/blueberry.glb'
+                        : 'https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/cherry.glb';
+                    heroCenter.style.zIndex = 50;
+                }
+            })
+            .to(berry, { duration:0.3 })
+            .to(berry, {
+                onStart() { heroCenter.style.zIndex = 1; },
+                x:nx, y:ny, rotation:startAngle+90, scale:1, opacity:1, duration:0.9, ease:"back.out(1.5)",
+                onComplete() {
+                    berry.dataset.angle = startAngle+90;
+                    berry.dataset.baseX = nx;
+                    berry.dataset.baseY = ny;
+                    berry.dataset.rx = 0; berry.dataset.ry = 0;
+                    if (++done === berries.length) isSwitching = false;
+                }
+            });
+        });
+    }
+
+    allBerries.forEach(b => {
+        b.dataset.rx = 0; b.dataset.ry = 0;
+        b.dataset.angle = Math.random()*360;
+        b.dataset.baseX = 0; b.dataset.baseY = 0;
+    });
+
+    let mouse = { x:0, y:0, px:0, py:0 };
+    let cur = { x:0, y:0 };
+    window.addEventListener('mousemove', e => {
+        mouse.x = e.clientX/window.innerWidth - 0.5;
+        mouse.y = e.clientY/window.innerHeight - 0.5;
+        mouse.px = e.clientX; mouse.py = e.clientY;
+    });
+
+    function animate() {
+        const time = Date.now()*0.001;
+        cur.x += (mouse.x - cur.x)*0.05;
+        cur.y += (mouse.y - cur.y)*0.05;
+
+        modelViewer.cameraOrbit = `${cur.x*40 + switchSpin}deg ${90 + cur.y*20}deg 380%`;
+        berriesFG.style.transform = `translate(${cur.x*60}px,${cur.y*60}px)`;
+        berriesBG.style.transform = `translate(${cur.x*-30}px,${cur.y*-30}px)`;
+        leavesBG.style.transform = `translate(${cur.x*-15}px,${cur.y*-15}px)`;
+
+        if (!isSwitching) {
+            allBerries.forEach((berry, i) => {
+                const r = berry.getBoundingClientRect();
+                const bx = r.left + r.width/2, by = r.top + r.height/2;
+                const dx = mouse.px - bx, dy = mouse.py - by;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                let trx=0, try_=0, sm=1;
+                if (dist < 400) {
+                    const f = (400-dist)/400;
+                    trx = (dx/dist)*f*-80; try_ = (dy/dist)*f*-80; sm = 1+f*5;
+                }
+                let rx=parseFloat(berry.dataset.rx)||0, ry=parseFloat(berry.dataset.ry)||0;
+                let ang=parseFloat(berry.dataset.angle)||0;
+                let bx2=parseFloat(berry.dataset.baseX)||0, by2=parseFloat(berry.dataset.baseY)||0;
+                rx+=(trx-rx)*0.1; ry+=(try_-ry)*0.1; ang+=0.2*sm;
+                berry.dataset.rx=rx; berry.dataset.ry=ry; berry.dataset.angle=ang;
+                const dur=[5,7,6,8,5.5,6.5,9,11,10][i%9];
+                const ph=(time+i*0.7)*(Math.PI*2/dur);
+                const fy=Math.sin(ph)*15, fa=Math.cos(ph)*6;
+                berry.style.transform=`translate(calc(${rx+bx2}px),calc(${ry+by2}px + ${fy}px)) rotate(calc(${ang}deg + ${fa}deg))`;
+            });
+        }
+
+        document.querySelectorAll('.leaf').forEach((leaf,i) => {
+            const dur=10+i*2, ph=(time+i*1.2)*(Math.PI*2/dur);
+            leaf.style.transform=`translate(${Math.cos(ph*0.5)*15}px,${Math.sin(ph)*20}px) rotate(${Math.sin(ph*0.3)*15}deg)`;
+        });
+
+        requestAnimationFrame(animate);
+    }
+    animate();
+
+    const bubblesContainer = document.getElementById('bubbles-container');
+    function createBubble() {
+        if (!bubblesContainer) return;
+        const b = document.createElement('img');
+        b.src = 'https://api.getlayers.ai/storage/v1/object/public/public/assets/soda-14ff8a788d/bubble.png';
+        b.className = 'bubble-img';
+        const sz = Math.random()*20+10+'px';
+        b.style.cssText = `width:${sz};height:auto;left:${Math.random()*100}%;bottom:-50px;opacity:${Math.random()*0.4+0.2}`;
+        const dur = Math.random()*6+4;
+        b.style.animation = `floatUpImg ${dur}s linear forwards`;
+        bubblesContainer.appendChild(b);
+        setTimeout(()=>b.remove(), dur*1000);
+    }
+    setInterval(createBubble, 400);
+    </script>
+</body>
+</html>
